@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --color-copa: #22302a;
+  --color-copa-clara: #33463c;
+  --color-linho: #e5dfd3;
+  --color-osso: #f6f4ee;
+  --color-avela: #b69470;
+  --color-avela-escura: #76583a;
+  --color-casca: #2b2019;
+  --color-erro: #8c2f2a;
+  --font-titulo: var(--fonte-titulo), Georgia, serif;
+  --font-corpo: var(--fonte-corpo), system-ui, sans-serif;
+  --ease-avelar: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --breakpoint-xs: 26rem;
+}
+
+@layer base {
+html { scroll-behavior: smooth; scroll-padding-top: 6rem; scrollbar-gutter: stable; }
+body { background: var(--color-osso); color: var(--color-casca); font-family: var(--font-corpo); font-size: 1rem; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+h1, h2, h3 { font-family: var(--font-titulo); font-weight: 400; line-height: 1.08; text-wrap: balance; }
+button, [role="button"], label, select, summary { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+::selection { background: var(--color-avela); color: var(--color-casca); }
+}
+
+@utility pagina {
+  width: 100%;
+  max-width: 92rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 3.5rem);
+}
+@utility sublinhado {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  padding-bottom: 3px;
+  &:hover { animation: riscar 0.9s var(--ease-avelar); }
+}
+@keyframes riscar {
+  0% { background-size: 100% 1px; background-position: 100% 100%; }
+  45% { background-size: 0% 1px; background-position: 100% 100%; }
+  46% { background-size: 0% 1px; background-position: 0 100%; }
+  100% { background-size: 100% 1px; background-position: 0 100%; }
+}
+@utility campo {
+  width: 100%;
+  height: 3.25rem;
+  padding-inline: 1rem;
+  background: #fff;
+  border: 1px solid rgb(43 32 25 / 0.28);
+  font-size: 1rem;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  &:focus { outline: none; border-color: var(--color-copa); box-shadow: 0 0 0 1px var(--color-copa); }
+  &[aria-invalid="true"] { border-color: var(--color-erro); }
+}
+@utility botao {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.4rem;
+  padding-inline: 2rem;
+  background: var(--color-copa);
+  color: var(--color-osso);
+  font-weight: 500;
+  text-align: center;
+  &::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-avela-escura); transform: scaleX(0); transform-origin: right; transition: transform 0.6s var(--ease-avelar); }
+  &:hover:not(:disabled)::before { transform: scaleX(1); transform-origin: left; }
+  &:disabled { opacity: 0.5; }
+}
+
+/* Gavetas e janelas: <dialog> nativo, com entrada e saída animadas */
+@layer base { dialog { margin: 0; padding: 0; border: 0; max-width: none; max-height: none; color: inherit; background: var(--color-osso); overscroll-behavior: contain; } }
+dialog.gaveta { position: fixed; inset-block: 0; height: 100dvh; width: min(30rem, 100vw); transition: transform 0.6s var(--ease-avelar), overlay 0.6s allow-discrete, display 0.6s allow-discrete; }
+dialog.direita { left: auto; right: 0; transform: translateX(100%); }
+dialog.esquerda { left: 0; right: auto; transform: translateX(-100%); }
+dialog.janela { inset: 0; margin: auto; width: min(44rem, calc(100vw - 2rem)); max-height: 88dvh; height: fit-content; overflow: auto; opacity: 0; transform: translateY(1.5rem); transition: transform 0.5s var(--ease-avelar), opacity 0.4s, overlay 0.5s allow-discrete, display 0.5s allow-discrete; }
+dialog.topo { inset: 0 0 auto 0; width: 100%; max-height: 100dvh; overflow: auto; clip-path: inset(0 0 100% 0); transition: clip-path 0.7s var(--ease-avelar), overlay 0.7s allow-discrete, display 0.7s allow-discrete; }
+dialog.gaveta[open] { transform: none; }
+dialog.janela[open] { opacity: 1; transform: none; }
+dialog.topo[open] { clip-path: inset(0); }
+@starting-style {
+  dialog.direita[open] { transform: translateX(100%); }
+  dialog.esquerda[open] { transform: translateX(-100%); }
+  dialog.janela[open] { opacity: 0; transform: translateY(1.5rem); }
+  dialog.topo[open] { clip-path: inset(0 0 100% 0); }
+}
+dialog::backdrop { background: rgb(27 22 17 / 0); transition: background 0.5s, overlay 0.6s allow-discrete, display 0.6s allow-discrete; }
+dialog[open]::backdrop { background: rgb(27 22 17 / 0.45); }
+@starting-style { dialog[open]::backdrop { background: rgb(27 22 17 / 0); } }
+html:has(dialog[open]) { overflow: hidden; }
+
+.sem-barra { scrollbar-width: none; }
+.sem-barra::-webkit-scrollbar { display: none; }
+.surge > * { animation: surgir 0.8s var(--ease-avelar) both; animation-delay: calc(var(--i, 0) * 60ms + 120ms); }
+@keyframes surgir { from { opacity: 0; transform: translateY(18px); } }
+
+/* Transição entre páginas */
+::view-transition-old(root) { animation: 0.25s ease both sair; }
+::view-transition-new(root) { animation: 0.5s var(--ease-avelar) both entrar; }
+::view-transition-group(.foto-produto) { animation-duration: 0.65s; animation-timing-function: var(--ease-avelar); }
+@keyframes sair { to { opacity: 0; } }
+@keyframes entrar { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+}
+
+/* espaço para o cabeçalho fixo */
+@utility abaixo { padding-top: 9rem; }
