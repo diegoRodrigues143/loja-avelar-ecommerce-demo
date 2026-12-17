@@ -8,7 +8,7 @@ Loja virtual completa de roupas básicas: catálogo com filtros, busca, página 
 cupons, frete por CEP e checkout com Pix ou cartão (simulado). Feita para virar uma loja real mexendo só nos arquivos
 de dados e nos pontos de integração indicados abaixo.
 
-**Demonstração online:** _ainda não publicada_
+**Demonstração online:** https://loja-avelar.vercel.app
 
 ![Página inicial](docs/capturas/01-inicio.jpg)
 
